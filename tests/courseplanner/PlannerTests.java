@@ -3,6 +3,9 @@ package courseplanner;
 import java.util.*;
 import java.nio.file.*;
 import java.io.IOException;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 public final class PlannerTests {
     private static int checks;
@@ -252,12 +255,83 @@ public final class PlannerTests {
         }
     }
 
+    private static void console() throws IOException {
+        var originalIn = System.in;
+        var originalOut = System.out;
+        var buffer = new ByteArrayOutputStream();
+        try (var script = Files.newInputStream(Path.of("tests/demo.in"));
+             var capture = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
+            System.setIn(script);
+            System.setOut(capture);
+            Main.main(new String[0]);
+        } finally {
+            System.setIn(originalIn);
+            System.setOut(originalOut);
+        }
+        String output = buffer.toString(StandardCharsets.UTF_8);
+        int next = 0;
+        for (String expected : List.of("25 courses, 40 prerequisites.", "Invalid option", "Courses (25)",
+                "Course added.", "Duplicate course: LAB-1", "Prerequisite added.", "Direct prerequisites (1)",
+                "Direct prerequisites (3)", "DFS (valid)", "Kahn (valid)", "No circular prerequisites.",
+                "Eligible courses (7)", "Eligible courses (8)", "Unknown course: UNKNOWN", "direct dependents",
+                "Preorder:", "Postorder:", "Reverse postorder:", "Warning! Circular prerequisites:",
+                "DFS: no order. Kahn: no order.", "Cycle: C006", "Error: Circular prerequisites:",
+                "Error: Circular prerequisites:", "Prerequisite removed.", "No circular prerequisites.",
+                "DFS (valid)", "Kahn (valid)", "Cancelled.", "Course removed.", "25 courses, 40 prerequisites.",
+                "Cancelled.", "Loaded simulated primary", "Validated 240 measured orders.",
+                "Direct prerequisites (3)", "Session ended.")) {
+            int at = output.indexOf(expected, next);
+            check(at >= 0, "console expected " + expected + " after offset " + next);
+            next = at + expected.length();
+        }
+        System.out.println("T-K/L console PASS | all menu choices and 35 ordered output checks");
+    }
+
+    private static void timingFiles(Path directory) throws IOException {
+        List<String> rows = Files.readAllLines(directory.resolve("raw.csv"));
+        List<String> summary = Files.readAllLines(directory.resolve("summary.csv"));
+        equal(rows.size(),241,"raw rows and header");
+        equal(summary.size(),9,"summary rows and header");
+        int row = 1;
+        int line = 1;
+        for (int v : new int[]{25,100,500,1000}) {
+            int e = v * 8 / 5;
+            long seed = 20261227L + v;
+            String prefix = v + "," + e + "," + seed + ",";
+            long[][] samples = new long[2][30];
+            for (int trial=1; trial<=30; trial++) {
+                for (int position=1; position<=2; position++) {
+                    int index = (trial + position) % 2;
+                    String method = index == 0 ? "DFS" : "Kahn";
+                    String record = rows.get(row++);
+                    String[] parts = record.split(",");
+                    long ns = Long.parseLong(parts[6]);
+                    check(ns > 0 && record.equals(prefix + trial + "," + position + "," + method + "," + ns + ",true"),
+                            "measurement " + record);
+                    samples[index][trial-1] = ns;
+                }
+            }
+            for (int index=0; index<2; index++) {
+                String method = index == 0 ? "DFS" : "Kahn";
+                long[] sorted = samples[index];
+                Arrays.sort(sorted);
+                double median = (sorted[14] + sorted[15])/2.0;
+                equal(summary.get(line++), prefix + method + ",30," + sorted[0] + "," + median + "," + sorted[29],
+                        "summary " + method);
+            }
+        }
+        System.out.println("T-M PASS | " + directory + " | 240 raw rows, alternating pairs and 8 summaries");
+    }
+
     public static void main(String[] args) throws Exception {
         edits();
         invalid();
         ordering();
         boundaries();
         dataset();
+        console();
+        timingFiles(Path.of("build/benchmark"));
+        timingFiles(Path.of("results/benchmark"));
         System.out.println("PASS | " + checks + " explicit checks");
     }
 }
