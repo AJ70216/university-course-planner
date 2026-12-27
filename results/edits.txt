@@ -1,0 +1,3 @@
+T-B PASS | removed B and 3 incident edges, preserved A->D, remapped C to 1
+T-K edits PASS | malformed and duplicate edits rejected, A->B intact
+PASS | 30 explicit checks
