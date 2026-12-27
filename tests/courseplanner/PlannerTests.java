@@ -1,6 +1,8 @@
 package courseplanner;
 
 import java.util.*;
+import java.nio.file.*;
+import java.io.IOException;
 
 public final class PlannerTests {
     private static int checks;
@@ -186,11 +188,76 @@ public final class PlannerTests {
         System.out.println("T-L PASS | repair, repeated sorts, remapping, 500-course chain and loop");
     }
 
+    private static void dataset() throws IOException {
+        Path primary = Path.of("data/primary");
+        Path temp = Files.createTempDirectory("planner-");
+        Path courses = temp.resolve("courses.tsv");
+        Path pairs = temp.resolve("prerequisites.tsv");
+        try {
+            for (int run=0; run<2; run++) {
+                Curriculum generated = DatasetTools.generate(25,40,20261252L);
+                DatasetTools.write(generated,temp);
+                for (Path file : List.of(courses,pairs)) {
+                    equal(Files.mismatch(file,primary.resolve(file.getFileName())), -1L, "exact TSV match");
+                }
+            }
+            Curriculum current = DatasetTools.loadPrimary(temp);
+            GraphSnapshot s = current.snapshot();
+            dag(s);
+            equal(s.vertexCount(),25,"primary V");
+            equal(s.edgeCount(),40,"primary E");
+            for (int i=0; i<25; i++) equal(s.indexOf(s.courseAt(i).getCode()),i,"roundtrip");
+            Set<String> unique = new HashSet<>();
+            for (Prerequisite pair : current.pairs()) {
+                int a = s.indexOf(pair.getPrerequisiteCode());
+                int b = s.indexOf(pair.getDependentCode());
+                check(a/5 < b/5 && unique.add(a+"-"+b),"unique forward pair");
+            }
+            equal(Files.readAllLines(pairs).subList(1,5),
+                    List.of("C001\tC006","C002\tC006","C006\tC011","C006\tC012"),"motif");
+            reject(() -> DatasetTools.generate(25,41,1));
+            reject(() -> DatasetTools.generate(30,48,1));
+            Curriculum original = current;
+            String good = "code\ttitle\nA\tAlpha\nB\tBeta\n";
+            String header = "prerequisiteCode\tdependentCode\n";
+            String[][] invalid = {
+                {"wrong\n",header}, {good+"\n",header}, {good+"C\tX\tY\n",header},
+                {good+"?\tX\n",header}, {good+"a\tX\n",header}, {good+"C\t \n",header},
+                {good,header+"A\tX\n"}, {good,header+"A\tA\n"}, {good,header+"A\tB\na\tb\n"},
+                {good,"bad header\n"}, {good,header+"A\n"}
+            };
+            for (String[] input : invalid) {
+                Files.writeString(courses,input[0]);
+                Files.writeString(pairs,input[1]);
+                try {
+                    current = DatasetTools.load(temp);
+                    throw new AssertionError("invalid file accepted");
+                } catch (IOException expected) {
+                    check(expected.getMessage().matches(".*\\.tsv:[0-9]+:.*"),"file and line");
+                }
+                check(current == original, "preserve session");
+            }
+            Files.writeString(pairs,header);
+            try {
+                DatasetTools.loadPrimary(temp);
+                throw new AssertionError("truncated primary accepted");
+            } catch (IOException expected) {
+                check(expected.getMessage().contains("25 courses"),"size error");
+            }
+            System.out.println("T-A/K PASS | 25/40 DAG, two byte matches, 11 malformed loads and truncation rejected");
+        } finally {
+            Files.deleteIfExists(courses);
+            Files.deleteIfExists(pairs);
+            Files.delete(temp);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         edits();
         invalid();
         ordering();
         boundaries();
+        dataset();
         System.out.println("PASS | " + checks + " explicit checks");
     }
 }
