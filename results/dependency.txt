@@ -1,0 +1,27 @@
+2026-12-27 | https://algs4.cs.princeton.edu/code/algs4.jar | HTTPS download moved to lib/algs4.jar
+$ wc -c lib/algs4.jar
+1187711 lib/algs4.jar
+exit=0
+$ sha256sum lib/algs4.jar
+034569aa0b12fc5480127f4803b50fda34d71caea3da476b1a4f2a9bb29e2176  lib/algs4.jar
+exit=0
+$ unzip -tq lib/algs4.jar
+No errors detected in compressed data of lib/algs4.jar.
+exit=0
+$ java -version
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+exit=0
+$ java -m jdk.compiler/com.sun.tools.javac.Main -version
+javac 21.0.13.1
+exit=0
+$ java -m jdk.jartool/sun.tools.jar.Main --version
+jar 21.0.13.1
+exit=0
+$ java -m jdk.compiler/com.sun.tools.javac.Main --release 17 -encoding UTF-8 -cp lib/algs4.jar -d build/probe results/VerifyAlgs4.java
+exit=0
+$ java -cp build/probe:lib/algs4.jar VerifyAlgs4
+PASS hash, FIFO, V=3 E=2, degrees, reverse, DFS [0, 1, 2]
+PASS no order, cycle [2, 0, 1, 2]
+exit=0
