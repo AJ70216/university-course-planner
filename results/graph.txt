@@ -1,0 +1,12 @@
+T-B PASS | removed B and 3 incident edges, preserved A->D, remapped C to 1
+T-K edits PASS | malformed and duplicate edits rejected, A->B intact
+T-C PASS | adding A->B blocked B, removal restored eligibility
+T-D PASS | A->B->C ordered ABC twice, C requires B directly
+T-E PASS | A,B->C->D,E trace verified, 5 invalid orders rejected
+T-F PASS | AB and CD disconnected, isolated E visible and eligible
+T-G PASS | closed ABC cycle excludes Z, no partial result or eligibility
+T-H PASS | downstream D excluded from AB cycle
+T-I PASS | empty, singleton and edgeless DAGs
+T-J/K PASS | eligibility AB, B, C, empty, AB and unknown queries rejected
+T-L PASS | repair, repeated sorts, remapping, 500-course chain and loop
+PASS | 143 explicit checks

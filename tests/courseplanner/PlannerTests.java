@@ -69,9 +69,128 @@ public final class PlannerTests {
         System.out.println("T-K edits PASS | malformed and duplicate edits rejected, A->B intact");
     }
 
+    private static final CoursePlanner planner = new CoursePlanner();
+
+    private static List<String> codes(List<Course> courses) {
+        return courses.stream().map(Course::getCode).toList();
+    }
+
+    private static void dag(GraphSnapshot s) {
+        check(planner.isValidOrder(s.graph(), planner.dfsOrder(s.graph())), "DFS order");
+        check(planner.isValidOrder(s.graph(), planner.kahnOrder(s.graph())), "Kahn order");
+        equal(planner.findCycle(s), List.of(), "DAG has no cycle");
+    }
+
+    private static void cycle(GraphSnapshot s, String... members) {
+        for (OrderResult result : List.of(planner.dfsOrder(s.graph()), planner.kahnOrder(s.graph()))) {
+            check(!result.hasOrder(), "cyclic graph rejected");
+            equal(result.getOrder(), List.of(), "no prefix");
+            check(!planner.isValidOrder(s.graph(), result), "cycle cannot validate");
+        }
+        List<String> path = codes(planner.findCycle(s));
+        equal(path.size(), members.length + 1, "path length");
+        equal(path.get(0), path.get(path.size()-1), "cycle closes");
+        equal(new HashSet<>(path), Set.of(members), "exact members");
+        for (int i = 1; i < path.size(); i++) {
+            check(codes(planner.dependencies(s).get(path.get(i-1))).contains(path.get(i)), "cycle edge");
+        }
+        reject(() -> planner.eligible(s, List.of()));
+        reject(() -> planner.dfsTrace(s));
+    }
+
+    private static void ordering() {
+        Curriculum c = fixture("AB");
+        c.addPrerequisite(" a ", "b");
+        GraphSnapshot s = c.snapshot();
+        dag(s);
+        equal(codes(planner.directPrerequisites(s, "B")), List.of("A"), "incoming");
+        equal(codes(planner.dependencies(s).get("A")), List.of("B"), "outgoing");
+        equal(codes(planner.eligible(s, List.of())), List.of("A"), "B blocked");
+        c.removePrerequisite("A", "B");
+        dag(c.snapshot());
+        equal(planner.directPrerequisites(c.snapshot(), "B"), List.of(), "removed");
+        equal(codes(planner.eligible(c.snapshot(), List.of())), List.of("A","B"), "B unblocked");
+        System.out.println("T-C PASS | adding A->B blocked B, removal restored eligibility");
+        GraphSnapshot chain = fixture("ABC", "AB", "BC").snapshot();
+        dag(chain);
+        equal(planner.dfsOrder(chain.graph()).getOrder(), List.of(0,1,2), "chain DFS");
+        equal(planner.kahnOrder(chain.graph()).getOrder(), List.of(0,1,2), "chain Kahn");
+        equal(codes(planner.directPrerequisites(chain,"C")), List.of("B"), "direct only");
+        System.out.println("T-D PASS | A->B->C ordered ABC twice, C requires B directly");
+        GraphSnapshot fork = fixture("ABCDE", "AC","BC","CD","CE").snapshot();
+        dag(fork);
+        Map<String,List<Course>> trace = planner.dfsTrace(fork);
+        equal(codes(trace.get("Preorder")), List.of("A","C","E","D","B"), "pre");
+        equal(codes(trace.get("Postorder")), List.of("E","D","C","A","B"), "post");
+        equal(codes(trace.get("Reverse postorder")), List.of("B","A","C","D","E"), "reverse post");
+        for (List<Integer> bad : List.of(List.of(2,0,1,3,4), List.of(0,1,2,3,3), List.of(0,1,2,3),
+                List.of(0,1,2,3,5), List.of(-1,1,2,3,4))) {
+            check(!planner.isValidOrder(fork.graph(),new OrderResult(true,bad)), "reject " + bad);
+        }
+        System.out.println("T-E PASS | A,B->C->D,E trace verified, 5 invalid orders rejected");
+        GraphSnapshot split = fixture("ABCDE","AB","CD").snapshot();
+        dag(split);
+        equal(planner.dependencies(split).get("E"), List.of(), "E isolated");
+        equal(codes(planner.eligible(split,List.of())), List.of("A","C","E"), "E eligible");
+        System.out.println("T-F PASS | AB and CD disconnected, isolated E visible and eligible");
+    }
+
+    private static void boundaries() {
+        Curriculum c = fixture("ABCZ","AB","BC","CA");
+        GraphSnapshot s = c.snapshot();
+        cycle(s,"A","B","C");
+        equal(codes(planner.directPrerequisites(s,"A")), List.of("C"), "cyclic view");
+        System.out.println("T-G PASS | closed ABC cycle excludes Z, no partial result or eligibility");
+        cycle(fixture("ABD","AB","BA","BD").snapshot(),"A","B");
+        System.out.println("T-H PASS | downstream D excluded from AB cycle");
+        GraphSnapshot empty = new Curriculum().snapshot();
+        dag(empty);
+        equal(planner.eligible(empty,List.of()),List.of(),"empty eligibility");
+        equal(planner.dependencies(empty),Map.of(),"empty view");
+        for (String letters : List.of("A","ABC")) {
+            GraphSnapshot isolated = fixture(letters).snapshot();
+            dag(isolated);
+            equal(planner.directPrerequisites(isolated,"A"), List.of(), "no incoming edges");
+            equal(planner.eligible(isolated,List.of()).size(),letters.length(),"all available");
+        }
+        System.out.println("T-I PASS | empty, singleton and edgeless DAGs");
+        GraphSnapshot join = fixture("ABC","AC","BC").snapshot();
+        equal(codes(planner.eligible(join,List.of())), List.of("A","B"), "none done");
+        equal(codes(planner.eligible(join,List.of("A"))), List.of("B"), "one done");
+        equal(codes(planner.eligible(join,List.of("A","a"," b "))), List.of("C"), "both done");
+        equal(planner.eligible(join,List.of("A","B","C")), List.of(), "finished");
+        equal(codes(planner.eligible(join,List.of("C"))),List.of("A","B"),"reported facts");
+        reject(() -> planner.eligible(join,List.of("X")));
+        reject(() -> planner.directPrerequisites(join,"X"));
+        System.out.println("T-J/K PASS | eligibility AB, B, C, empty, AB and unknown queries rejected");
+        c.removePrerequisite("C","A");
+        GraphSnapshot repaired = c.snapshot();
+        dag(repaired);
+        dag(repaired);
+        equal(repaired.graph().indegree(1),1,"indegree unchanged");
+        cycle(s,"A","B","C");
+        c.removeCourse("B");
+        equal(c.snapshot().indexOf("C"),1,"reindex");
+        dag(c.snapshot());
+        Curriculum deep = new Curriculum();
+        for (int i=0; i<500; i++) {
+            deep.addCourse("N"+i, "Node "+i);
+            if (i>0) deep.addPrerequisite("N"+(i-1), "N"+i);
+        }
+        dag(deep.snapshot());
+        deep.addPrerequisite("N499", "N0");
+        GraphSnapshot loop = deep.snapshot();
+        check(!planner.dfsOrder(loop.graph()).hasOrder() && !planner.kahnOrder(loop.graph()).hasOrder(),
+                "500-course loop");
+        equal(planner.findCycle(loop).size(),501,"deep cycle closure");
+        System.out.println("T-L PASS | repair, repeated sorts, remapping, 500-course chain and loop");
+    }
+
     public static void main(String[] args) throws Exception {
         edits();
         invalid();
+        ordering();
+        boundaries();
         System.out.println("PASS | " + checks + " explicit checks");
     }
 }
