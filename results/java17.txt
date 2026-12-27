@@ -1,0 +1,20 @@
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+T-B PASS | removed B and 3 incident edges, preserved A->D, remapped C to 1
+T-K edits PASS | malformed and duplicate edits rejected, A->B intact
+T-C PASS | adding A->B blocked B, removal restored eligibility
+T-D PASS | A->B->C ordered ABC twice, C requires B directly
+T-E PASS | A,B->C->D,E trace verified, 5 invalid orders rejected
+T-F PASS | AB and CD disconnected, isolated E visible and eligible
+T-G PASS | closed ABC cycle excludes Z, no partial result or eligibility
+T-H PASS | downstream D excluded from AB cycle
+T-I PASS | empty, singleton and edgeless DAGs
+T-J/K PASS | eligibility AB, B, C, empty, AB and unknown queries rejected
+T-L PASS | repair, repeated sorts, remapping, 500-course chain and loop
+T-A/K PASS | 25/40 DAG, two byte matches, 11 malformed loads and truncation rejected
+T-K/L console PASS | all menu choices and 35 ordered output checks
+T-M PASS | build/benchmark | 240 raw rows, alternating pairs and 8 summaries
+T-M PASS | results/benchmark | 240 raw rows, alternating pairs and 8 summaries
+Cross-check PASS | 543 DAGs, 3553 cyclic graphs, 8688 eligibility sets
+PASS | 38082 explicit checks
