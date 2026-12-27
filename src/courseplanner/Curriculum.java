@@ -16,6 +16,8 @@ public final class Curriculum {
         }
     }
 
+    Course getCourse(String code) { return courses.get(knownCode(code)); }
+
     private String knownCode(String input) {
         String code = Course.normalize(input);
         if (!courses.containsKey(code)) throw new IllegalArgumentException("Unknown course: " + code);
