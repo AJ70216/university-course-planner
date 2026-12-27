@@ -15,7 +15,7 @@ Install a full JDK 17 or later with both `java` and `javac` on PATH. Extract the
 | Windows PowerShell | `.\run.cmd test` | `.\run.cmd` |
 | Linux or macOS | `sh run.sh test` | `sh run.sh` |
 
-Both launchers compile first. If compilation fails, check `java -version` and `javac -version`. The Linux build used OpenJDK 21.0.13.1 with Java 17 release targeting. The resulting classes passed on Java 21 and Temurin 17.0.21.1. Anesa ran the Windows launcher, tests and menu on Temurin 25.0.4.1. The unchanged Java sources also passed the Linux regression run on OpenJDK 21.0.13.1. macOS remains untested.
+Both launchers compile first. If compilation fails, check `java -version` and `javac -version`. The Linux build used OpenJDK 21.0.13.1 with Java 17 release targeting. The revised Kahn method passed the full Linux regression suite on OpenJDK 21.0.13.1. The earlier revision passed on Temurin 17.0.21.1 and Anesa ran its Windows launcher, tests and menu on Temurin 25.0.4.1. macOS remains untested.
 
 ### Manual build and reproduction
 
@@ -56,7 +56,7 @@ Curriculum owns the course map and directed pairs. Each GraphSnapshot rebuilds c
 
 CoursePlanner.kahnOrder provides a custom queue-based implementation of Kahn’s algorithm, with its own indegree update logic, and never calls TopologicalX. Princeton Topological uses DirectedCycle followed by DFS reverse postorder on a DAG. Kahn detects failure when the ready queue empties before all vertices are emitted. A separate cycle search identifies actual members. Both methods take O(V + E) time and O(V) extra space. The validator checks membership and every edge independently.
 
-**Project record.** Anesa Jakupi selected the project, approved the design, ran the Windows tests and manual checks, and set up the individual GitHub repository. The timings are measured observations. See section 11 of the technical report for references and contributions.
+**Project record.** Anesa Jakupi selected the project, approved the design, ran the Windows tests and manual checks, set up the GitHub repository and supplied the replacement Kahn method after a guided algorithm exercise. The revised method passed the Linux regression tests and fresh benchmark. Section 11 of the report describes contributions and AI assistance.
 
 ## Data and tests
 
@@ -78,13 +78,13 @@ Each method receives the same graph, 20 warmups and 30 measured calls per size. 
 
 ![Median sort time in microseconds by curriculum size](results/benchmark/timings.png)
 
-The archived comparison in results/benchmark comes from the standalone Benchmark command above. Both algorithms returned valid orders in every measured trial. The earlier results/demo.txt transcript includes a separate menu benchmark. Use only the standalone run for the report table and chart. The [interactive regression transcript](results/interactive.txt) records the later cycle and repair checks.
+The archived comparison in results/benchmark comes from the standalone Benchmark command above. Both algorithms returned valid orders in every measured trial. The archived Windows and Java 17 transcripts record the earlier revision. The earlier results/demo.txt transcript includes a separate menu benchmark, and the [interactive regression transcript](results/interactive.txt) records the cycle and repair checks. Use only the newly measured standalone run for the report table and chart.
 
 | Courses | Edges | DFS median (µs) | Kahn median (µs) |
 |---:|---:|---:|---:|
-| 25 | 40 | 25.644 | 19.509 |
-| 100 | 160 | 69.445 | 43.746 |
-| 500 | 800 | 88.153 | 50.677 |
-| 1000 | 1600 | 202.411 | 147.118 |
+| 25 | 40 | 42.144 | 27.457 |
+| 100 | 160 | 94.748 | 60.126 |
+| 500 | 800 | 279.132 | 184.639 |
+| 1000 | 1600 | 199.141 | 147.533 |
 
-Kahn had the lower median at all four sizes in this run. DFS includes a separate cycle traversal. At 500 courses a Kahn call took 568.197 µs against a median of 50.677 µs. All observations are retained. Scheduling, compilation and allocation can affect measurements. Only one shallow graph per size was used. Recursive DFS may exhaust the stack on much deeper inputs.
+Kahn had the lower median at all four sizes in this run. At 1,000 courses it took 147.533 µs against 199.141 µs for DFS, about 26% less. DFS performs a cycle traversal before computing reverse postorder. Both methods remain linear in V + E. These trials do not isolate the cause of the timing gap. At 500 courses, one Kahn call took 3411.577 µs, about 18.5 times its median. No samples were removed. JVM compilation, allocation and scheduling can affect short trials. One shallow graph per size limits conclusions about deep or denser graphs. Recursive DFS may exhaust the stack on much deeper inputs.

@@ -23,24 +23,43 @@ public final class CoursePlanner {
 
     /** Project implementation of Kahn's algorithm. Princeton supplies the graph and FIFO. */
     public OrderResult kahnOrder(Digraph graph) {
-        int[] remaining = new int[graph.V()];
+
+        // 1. Create the necessary data structures.
+        int n = graph.V();
+        int[] counts = new int[n];
         Queue<Integer> ready = new Queue<>();
-        List<Integer> order = new ArrayList<>(graph.V());
-        for (int v = 0; v < graph.V(); v++) {
-            remaining[v] = graph.indegree(v);
-            if (remaining[v] == 0) ready.enqueue(v);
+        List<Integer> order = new ArrayList<>();
+
+        // 2. Calculate initial indegrees.
+        for (int v = 0; v < n; v++) {
+            counts[v] = graph.indegree(v);
         }
-        // Each outgoing edge removes one unmet prerequisite exactly once.
-        while (!ready.isEmpty()) {
-            int course = ready.dequeue();
-            order.add(course);
-            for (int next : graph.adj(course)) {
-                remaining[next]--;
-                if (remaining[next] == 0) ready.enqueue(next);
+
+        // 3. Add zero-indegree vertices to the queue.
+        for (int v = 0; v < n; v++) {
+            if (counts[v] == 0) {
+                ready.enqueue(v);
             }
         }
-        // A stalled queue can leave cycle members and their dependents unprocessed.
-        return new OrderResult(order.size() == graph.V(), order);
+
+        // 4. Process the queue and update indegrees.
+        while (!ready.isEmpty()) {
+            int v = ready.dequeue();
+            order.add(v);
+
+            for (int neighbor : graph.adj(v)) {
+                counts[neighbor]--;
+
+                if (counts[neighbor] == 0) {
+                    ready.enqueue(neighbor);
+                }
+            }
+        }
+
+        // 5. Determine whether the order is complete.
+        boolean complete = order.size() == n;
+
+        return new OrderResult(complete, order);
     }
 
     /** Check coverage, uniqueness, range and the direction of every edge. */
