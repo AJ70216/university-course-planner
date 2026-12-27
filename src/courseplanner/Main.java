@@ -127,6 +127,7 @@ public final class Main {
             }
             case "11" -> planner.dfsTrace(curriculum.snapshot()).forEach((key,value) ->
                     System.out.println(key + ": " + path(value)));
+            case "12" -> Benchmark.runScaling(Path.of("build", "benchmark", "raw.csv"));
             case "13" -> {
                 if (confirm("Discard session edits and reload primary data?")) load();
             }
@@ -147,7 +148,8 @@ public final class Main {
                     1 List courses       2 Add course       3 Remove course
                     4 Add prerequisite   5 Remove link      6 Direct prerequisites
                     7 Compare orders     8 Find cycle       9 Eligible courses
-                    10 Dependencies     11 DFS trace       13 Reload primary
+                    10 Dependencies     11 DFS trace       12 Benchmark
+                    13 Reload primary
                     0 Exit
                     """);
             try {

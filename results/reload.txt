@@ -1,0 +1,47 @@
+UNIVERSITY COURSE PLANNER | Session edits expire on exit or reload.
+Load failed: data/primary/prerequisites.tsv:2: Unknown course: UNKNOWN. Starting empty. Retry with 13.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: New code: Course title: Course added.
+1 courses, 0 prerequisites.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: Discard session edits and reload primary data? [y/N] Error: data/primary/prerequisites.tsv:2: Unknown course: UNKNOWN
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: Courses (1)
+X (Keep me)
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: DFS (valid): X (Keep me)
+Kahn (valid): X (Keep me)
+Both sequences satisfy every prerequisite. Consecutive courses need not share an edge.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: New code: Course title: End of input.
+Session ended. Edits were not saved.
