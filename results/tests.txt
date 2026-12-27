@@ -13,4 +13,5 @@ T-A/K PASS | 25/40 DAG, two byte matches, 11 malformed loads and truncation reje
 T-K/L console PASS | all menu choices and 35 ordered output checks
 T-M PASS | build/benchmark | 240 raw rows, alternating pairs and 8 summaries
 T-M PASS | results/benchmark | 240 raw rows, alternating pairs and 8 summaries
-PASS | 778 explicit checks
+Cross-check PASS | 543 DAGs, 3553 cyclic graphs, 8688 eligibility sets
+PASS | 38082 explicit checks

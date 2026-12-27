@@ -323,6 +323,70 @@ public final class PlannerTests {
         System.out.println("T-M PASS | " + directory + " | 240 raw rows, alternating pairs and 8 summaries");
     }
 
+    // Independent oracle for all 2^12 directed graphs on A,B,C,D without self-loops.
+    // Repeatedly extend known paths through each possible intermediate vertex.
+    private static void exhaustive() {
+        String[] names = {"A","B","C","D"};
+        int dags = 0;
+        for (int mask=0; mask<4096; mask++) {
+            Curriculum c = fixture("ABCD");
+            boolean[][] edge = new boolean[4][4];
+            boolean[][] path = new boolean[4][4];
+            int bit = 0;
+            for (int a=0; a<4; a++) {
+                for (int b=0; b<4; b++) {
+                    if (a == b) continue;
+                    if ((mask & (1 << bit)) != 0) {
+                        edge[a][b] = path[a][b] = true;
+                        c.addPrerequisite(names[a],names[b]);
+                    }
+                    bit++;
+                }
+            }
+            for (int k=0; k<4; k++) {
+                for (int a=0; a<4; a++) {
+                    for (int b=0; b<4; b++) path[a][b] |= path[a][k] && path[k][b];
+                }
+            }
+            boolean cyclic = false;
+            for (int v=0; v<4; v++) cyclic |= path[v][v];
+            GraphSnapshot s = c.snapshot();
+            String label = "graph mask " + mask;
+            for (OrderResult result : List.of(planner.dfsOrder(s.graph()), planner.kahnOrder(s.graph()))) {
+                check(result.hasOrder() != cyclic, label);
+                if (cyclic) check(result.getOrder().isEmpty(), label);
+                else check(planner.isValidOrder(s.graph(),result),label);
+            }
+            List<Course> loop = planner.findCycle(s);
+            if (cyclic) {
+                check(loop.size() >= 3 && loop.get(0) == loop.get(loop.size()-1), label);
+                for (int i=1; i<loop.size(); i++) {
+                    int a = s.indexOf(loop.get(i-1).getCode());
+                    int b = s.indexOf(loop.get(i).getCode());
+                    check(edge[a][b], label);
+                }
+            } else {
+                dags++;
+                check(loop.isEmpty(),label);
+                for (int subset=0; subset<16; subset++) {
+                    List<String> done = new ArrayList<>();
+                    List<String> expected = new ArrayList<>();
+                    for (int i=0; i<4; i++) {
+                        if ((subset & (1 << i)) != 0) done.add(names[i]);
+                        else expected.add(names[i]);
+                    }
+                    for (int a=0; a<4; a++) {
+                        if (done.contains(names[a])) continue;
+                        for (int b=0; b<4; b++) if (edge[a][b]) expected.remove(names[b]);
+                    }
+                    equal(codes(planner.eligible(s,done)),expected,label + " completed " + done);
+                }
+            }
+        }
+        System.out.printf("Cross-check PASS | %d DAGs, %d cyclic graphs, %d eligibility sets%n",
+                dags,4096-dags,16*dags);
+    }
+
     public static void main(String[] args) throws Exception {
         edits();
         invalid();
@@ -332,6 +396,7 @@ public final class PlannerTests {
         console();
         timingFiles(Path.of("build/benchmark"));
         timingFiles(Path.of("results/benchmark"));
+        exhaustive();
         System.out.println("PASS | " + checks + " explicit checks");
     }
 }
