@@ -1,7 +1,8 @@
 # University Course Planner
 
-**Project 04 · Data Structures · IBU · 2026/27**
-**Individual GitHub repository:** https://github.com/AJ70216/university-course-planner
+**Project 04 · Data Structures · IBU · 2026/27 · Anesa Jakupi**
+
+[Individual GitHub repository](https://github.com/AJ70216/university-course-planner) · [Technical report](report/Technical_Report.pdf)
 
 The console models one simulated curriculum. An edge A → B means A is required before B. Run the application from the directory containing this README so it can find the data. All changes last until exit or confirmed reload.
 
@@ -14,7 +15,7 @@ Install a full JDK 17 or later with both `java` and `javac` on PATH. Extract the
 | Windows PowerShell | `.\run.cmd test` | `.\run.cmd` |
 | Linux or macOS | `sh run.sh test` | `sh run.sh` |
 
-Both launchers compile first. If compilation fails, check `java -version` and `javac -version`. The Linux build used OpenJDK 21.0.13.1 with Java 17 release targeting. The resulting classes passed on Java 21 and Temurin 17.0.21.1. Windows and macOS launchers have not been run on those systems.
+Both launchers compile first. If compilation fails, check `java -version` and `javac -version`. The Linux build used OpenJDK 21.0.13.1 with Java 17 release targeting. The resulting classes passed on Java 21 and Temurin 17.0.21.1. Anesa ran the Windows launcher, tests and menu on Temurin 25.0.4.1. The unchanged Java sources also passed the Linux regression run on OpenJDK 21.0.13.1. macOS remains untested.
 
 ### Manual build and reproduction
 
@@ -53,9 +54,9 @@ Curriculum owns the course map and directed pairs. Each GraphSnapshot rebuilds c
 
 [Princeton Algorithms, 4th edition](https://algs4.cs.princeton.edu/code/) by Robert Sedgewick and Kevin Wayne supplies Digraph, Topological, DirectedCycle, DepthFirstOrder, SeparateChainingHashST (the HashST role) and Queue. The [official JAR](https://algs4.cs.princeton.edu/code/algs4.jar) is unmodified and contains source and COPYING. See [license](lib/COPYING.txt) and [dependency check](results/dependency.txt). Its SHA-256 is `034569aa0b12fc5480127f4803b50fda34d71caea3da476b1a4f2a9bb29e2176`.
 
-CoursePlanner.kahnOrder contains the project's own queue and indegree logic and never calls TopologicalX. Princeton Topological uses DirectedCycle followed by DFS reverse postorder on a DAG. Kahn detects failure when the ready queue empties before all vertices are emitted. A separate cycle search identifies actual members. Both methods take O(V + E) time and O(V) extra space. The validator checks membership and every edge independently.
+CoursePlanner.kahnOrder contains the application’s AI-generated queue and indegree logic and never calls TopologicalX. Princeton Topological uses DirectedCycle followed by DFS reverse postorder on a DAG. Kahn detects failure when the ready queue empties before all vertices are emitted. A separate cycle search identifies actual members. Both methods take O(V + E) time and O(V) extra space. The validator checks membership and every edge independently.
 
-OpenAI ChatGPT/Codex generated the working Java implementation, including Kahn, test harness, simulated data generator and supporting documentation from the approved design. The measurements came from executing the code. The student must review, adapt and explain the work, follow the course's independent implementation rule, and accurately disclose assistance.
+**Assistance disclosure.** Anesa Jakupi selected the project, approved the design, ran the Windows tests and manual checks, and set up the individual GitHub repository. OpenAI ChatGPT/Codex generated the Java implementation, including the Kahn method, the generator, tests and supporting materials. It also assisted with review, Linux execution, evidence preparation and drafting the README and technical report. The timings are measured observations. The independent student implementation of Kahn’s algorithm remains outstanding. No claim of independent authorship is made for the generated material.
 
 ## Data and tests
 
@@ -77,4 +78,13 @@ Each method receives the same graph, 20 warmups and 30 measured calls per size. 
 
 ![Median sort time in microseconds by curriculum size](results/benchmark/timings.png)
 
-Kahn had the lower median at all four sizes in this run. DFS includes a separate cycle-detection traversal. Both perform work proportional to V + E. Runtime varies with JVM compilation, scheduling and allocation. The largest observed DFS time at 500 vertices was 4.788 ms versus a median of 0.136 ms. All observations are retained. The shallow graph family and single seed per size limit generalization. Recursive DFS may exhaust the stack on very deep inputs.
+The archived comparison in results/benchmark comes from the standalone Benchmark command above. Both algorithms returned valid orders in every measured trial. The earlier results/demo.txt transcript includes a separate menu benchmark. Use only the standalone run for the report table and chart. The [interactive regression transcript](results/interactive.txt) records the later cycle and repair checks.
+
+| Courses | Edges | DFS median (µs) | Kahn median (µs) |
+|---:|---:|---:|---:|
+| 25 | 40 | 25.644 | 19.509 |
+| 100 | 160 | 69.445 | 43.746 |
+| 500 | 800 | 88.153 | 50.677 |
+| 1000 | 1600 | 202.411 | 147.118 |
+
+Kahn had the lower median at all four sizes in this run. DFS includes a separate cycle traversal. At 500 courses a Kahn call took 568.197 µs against a median of 50.677 µs. All observations are retained. Scheduling, compilation and allocation can affect measurements. Only one shallow graph per size was used. Recursive DFS may exhaust the stack on much deeper inputs.

@@ -1,0 +1,130 @@
+UNIVERSITY COURSE PLANNER | Session edits expire on exit or reload.
+Loaded simulated primary curriculum.
+25 courses, 40 prerequisites.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: 6
+C006
+9
+C001 C002 C003
+7
+Course code: Direct prerequisites (3)
+C003 (Calculus I)
+C002 (Discrete Mathematics)
+C001 (Programming Fundamentals)
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: Completed codes separated by spaces (blank for none): Eligible courses (8)
+C004 (Digital Logic)
+C005 (Academic Writing)
+C006 (Data Structures)
+C007 (Linear Algebra)
+C008 (Computer Organization)
+C009 (Probability)
+C010 (Object-Oriented Programming)
+C015 (Numerical Methods)
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: DFS (valid): C015 (Numerical Methods) -> C007 (Linear Algebra) -> C005 (Academic Writing) -> C014 (Operating Systems) -> C004 (Digital Logic) -> C013 (Computer Networks) -> C003 (Calculus I) -> C008 (Computer Organization) -> C002 (Discrete Mathematics) -> C009 (Probability) -> C018 (Embedded Systems) -> C019 (Distributed Systems) -> C017 (Software Engineering) -> C025 (Capstone Project) -> C001 (Programming Fundamentals) -> C006 (Data Structures) -> C011 (Algorithms) -> C012 (Database Systems) -> C020 (Data Visualization) -> C023 (Decision Support Systems) -> C016 (Machine Learning) -> C021 (Robotics) -> C022 (Cloud Computing) -> C024 (Advanced Computing Lab) -> C010 (Object-Oriented Programming)
+Kahn (valid): C001 (Programming Fundamentals) -> C002 (Discrete Mathematics) -> C003 (Calculus I) -> C004 (Digital Logic) -> C005 (Academic Writing) -> C007 (Linear Algebra) -> C015 (Numerical Methods) -> C010 (Object-Oriented Programming) -> C009 (Probability) -> C008 (Computer Organization) -> C006 (Data Structures) -> C013 (Computer Networks) -> C014 (Operating Systems) -> C019 (Distributed Systems) -> C018 (Embedded Systems) -> C012 (Database Systems) -> C011 (Algorithms) -> C017 (Software Engineering) -> C023 (Decision Support Systems) -> C020 (Data Visualization) -> C016 (Machine Learning) -> C025 (Capstone Project) -> C024 (Advanced Computing Lab) -> C022 (Cloud Computing) -> C021 (Robotics)
+Both sequences satisfy every prerequisite. Consecutive courses need not share an edge.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: 4
+C006
+C001
+7
+8
+9
+C001
+A -> B means complete A before B.
+Prerequisite code (A): Dependent code (B): Prerequisite added.
+Warning! Circular prerequisites: C006 (Data Structures) -> C001 (Programming Fundamentals) -> C006 (Data Structures)
+25 courses, 41 prerequisites.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: DFS: no order. Kahn: no order.
+Circular prerequisites: C006 (Data Structures) -> C001 (Programming Fundamentals) -> C006 (Data Structures)
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: Cycle: C006 (Data Structures) -> C001 (Programming Fundamentals) -> C006 (Data Structures)
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: Completed codes separated by spaces (blank for none): Error: Circular prerequisites: C006 -> C001 -> C006. Remove a cycle edge first.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: 5
+C006
+C001
+8
+7
+0
+A -> B means complete A before B.
+Prerequisite code (A): Dependent code (B): Prerequisite removed.
+25 courses, 40 prerequisites.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: No circular prerequisites.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: DFS (valid): C015 (Numerical Methods) -> C007 (Linear Algebra) -> C005 (Academic Writing) -> C014 (Operating Systems) -> C004 (Digital Logic) -> C013 (Computer Networks) -> C003 (Calculus I) -> C008 (Computer Organization) -> C002 (Discrete Mathematics) -> C009 (Probability) -> C018 (Embedded Systems) -> C019 (Distributed Systems) -> C017 (Software Engineering) -> C025 (Capstone Project) -> C001 (Programming Fundamentals) -> C006 (Data Structures) -> C011 (Algorithms) -> C012 (Database Systems) -> C020 (Data Visualization) -> C023 (Decision Support Systems) -> C016 (Machine Learning) -> C021 (Robotics) -> C022 (Cloud Computing) -> C024 (Advanced Computing Lab) -> C010 (Object-Oriented Programming)
+Kahn (valid): C001 (Programming Fundamentals) -> C002 (Discrete Mathematics) -> C003 (Calculus I) -> C004 (Digital Logic) -> C005 (Academic Writing) -> C007 (Linear Algebra) -> C015 (Numerical Methods) -> C010 (Object-Oriented Programming) -> C009 (Probability) -> C008 (Computer Organization) -> C006 (Data Structures) -> C013 (Computer Networks) -> C014 (Operating Systems) -> C019 (Distributed Systems) -> C018 (Embedded Systems) -> C012 (Database Systems) -> C011 (Algorithms) -> C017 (Software Engineering) -> C023 (Decision Support Systems) -> C020 (Data Visualization) -> C016 (Machine Learning) -> C025 (Capstone Project) -> C024 (Advanced Computing Lab) -> C022 (Cloud Computing) -> C021 (Robotics)
+Both sequences satisfy every prerequisite. Consecutive courses need not share an edge.
+
+1 List courses       2 Add course       3 Remove course
+4 Add prerequisite   5 Remove link      6 Direct prerequisites
+7 Compare orders     8 Find cycle       9 Eligible courses
+10 Dependencies     11 DFS trace       12 Benchmark
+13 Reload primary
+0 Exit
+Choice: Session ended. Edits were not saved.
