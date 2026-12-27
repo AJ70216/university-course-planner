@@ -1,7 +1,7 @@
 # University Course Planner
 
 **Project 04 · Data Structures · IBU · 2026/27**
-**Individual GitHub repository** — pending creation and access verification.
+**Individual GitHub repository:** https://github.com/AJ70216/university-course-planner
 
 The console models one simulated curriculum. An edge A → B means A is required before B. Run the application from the directory containing this README so it can find the data. All changes last until exit or confirmed reload.
 
